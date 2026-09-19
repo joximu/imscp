@@ -40,9 +40,10 @@ use iMSCP\TemplateEngine;
  */
 function getPreviousStepData()
 {
-    global $adminName, $hpId, $dmnName, $dmnExpire, $dmnUrlForward,
+    global $adminName, $hpId, $dmnName, $usrSysUID, $dmnExpire, $dmnUrlForward,
            $dmnTypeForward, $dmnHostForward, $dmnWildcardAlias;
 
+    $usrSysUID = $_SESSION['usr_sysuid'] == 0 ? 'null' : $_SESSION['usr_sysuid'];
     $dmnExpire = $_SESSION['dmn_expire'];
     $dmnUrlForward = $_SESSION['dmn_url_forward'];
     $dmnTypeForward = $_SESSION['dmn_type_forward'];
@@ -84,7 +85,7 @@ function getPreviousStepData()
  */
 function addCustomer(Zend_Form $form)
 {
-    global $hpId, $dmnName, $dmnExpire, $dmnUrlForward, $dmnTypeForward,
+    global $hpId, $dmnName, $usrSysUID, $dmnExpire, $dmnUrlForward, $dmnTypeForward,
            $dmnHostForward, $dmnWildcardAlias, $domainIp, $adminName;
 
     if (!isset($_POST['domain_ip'])) {
@@ -153,16 +154,16 @@ function addCustomer(Zend_Form $form)
         exec_query(
             "
                 INSERT INTO admin (
-                    admin_name, admin_pass, admin_type, domain_created,
+                    admin_id, admin_name, admin_pass, admin_type, domain_created,
                     created_by, fname, lname, firm, zip, city, state, country,
                     email, phone, fax, street1, street2, gender, admin_status
                 ) VALUES (
-                    ?, ?, ?, unix_timestamp(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, unix_timestamp(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, 'toadd'
                 )
             ",
             [
-                $adminName, iMSCP\Crypt::apr1MD5($form->getValue('admin_pass')),
+                $usrSysUID, $adminName, iMSCP\Crypt::apr1MD5($form->getValue('admin_pass')),
                 'user', $_SESSION['user_id'], $form->getValue('fname'),
                 $form->getValue('lname'), $form->getValue('firm'),
                 $form->getValue('zip'), $form->getValue('city'),
@@ -195,7 +196,7 @@ function addCustomer(Zend_Form $form)
         exec_query(
             '
                 INSERT INTO domain (
-                    domain_name, domain_admin_id, domain_created,
+                    domain_id, domain_name, domain_admin_id, domain_created,
                     domain_expires, domain_mailacc_limit, domain_ftpacc_limit,
                     domain_traffic_limit, domain_sqld_limit, domain_sqlu_limit,
                     domain_status, domain_alias_limit, domain_subd_limit,
@@ -207,12 +208,12 @@ function addCustomer(Zend_Form $form)
                     web_folder_protection, mail_quota, url_forward, type_forward,
                     host_forward, wildcard_alias
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
             ',
             [
-                $dmnName, $adminId, time(), $dmnExpire, $mail, $ftp, $traff,
+                $usrSysUID, $dmnName, $adminId, time(), $dmnExpire, $mail, $ftp, $traff,
                 $sql_db, $sql_user, 'toadd', $als, $sub, $domainIp, $disk, 0,
                 $php, $cgi, $backup, $dns, $phpEditor,
                 $phpiniAllowUrlFopen, $phpiniDisplayErrors,

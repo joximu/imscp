@@ -43,7 +43,7 @@ function getFirstStepData()
 
     foreach (
         [
-            'dmn_name', 'dmn_expire', 'dmn_url_forward', 'dmn_type_forward',
+            'dmn_name', 'usr_sysuid', 'dmn_expire', 'dmn_url_forward', 'dmn_type_forward',
             'dmn_host_forward', 'dmn_tpl'
         ] as $data
     ) {

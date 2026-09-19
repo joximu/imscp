@@ -31,6 +31,7 @@ use iMSCP\Exception\Exception;
 use iMSCP\TemplateEngine;
 use iMSCP\Uri\UriException;
 use iMSCP\Uri\UriRedirect;
+use iMSCP\Registry;
 
 /**
  * Check input data
@@ -66,6 +67,18 @@ function reseller_checkData()
         );
         return;
     }
+
+    if ( isset($_POST['usr_sysuid']) ) {
+      $usrSysUID = intval($_POST['usr_sysuid']);
+      if ( !is_numeric($_POST['usr_sysuid']) || $usrSysUID < 0 || $usrSysUID > 58000 ) {
+        set_page_message(tr('System UID/GID must bei numeric >= 0 and <= 58000.'), 'error');
+        return;
+      }
+
+#      if
+
+    }
+# chh: Check - Zahl zwischen 2001 und 58000
 
     $forwardUrl = 'no';
     $forwardType = NULL;
@@ -159,6 +172,7 @@ function reseller_checkData()
 
     if ($hpId == 0 || $customizeHp == '_yes_') {
         $_SESSION['dmn_name'] = $asciiDmnName;
+        $_SESSION['usr_sysuid'] = $usrSysUID;
         $_SESSION['dmn_expire'] = $dmnExpire;
         $_SESSION['dmn_url_forward'] = $forwardUrl;
         $_SESSION['dmn_type_forward'] = $forwardType;
@@ -179,6 +193,7 @@ function reseller_checkData()
     }
 
     $_SESSION['dmn_name'] = $asciiDmnName;
+    $_SESSION['usr_sysuid'] = $usrSysUID;
     $_SESSION['dmn_expire'] = $dmnExpire;
     $_SESSION['dmn_url_forward'] = $forwardUrl;
     $_SESSION['dmn_type_forward'] = $forwardType;
@@ -213,6 +228,8 @@ function reseller_generatePage(TemplateEngine $tpl)
     $tpl->assign([
         'DOMAIN_NAME_VALUE'    => isset($_POST['dmn_name'])
             ? tohtml($_POST['dmn_name']) : '',
+        'USER_SYSUID_VALUE'    => isset($_POST['usr_sysuid'])
+            ? tohtml($_POST['usr_sysuid']) : '',
         'FORWARD_URL_YES'      => isset($_POST['url_forwarding'])
         && $_POST['url_forwarding'] == 'yes'
             ? ' checked' : '',
@@ -248,6 +265,10 @@ function reseller_generatePage(TemplateEngine $tpl)
         && $_POST['chtpl'] == '_yes_'
             ? '' : ' checked'
     ]);
+
+    if (Registry::get('config')['SET_USER_UIDGID'] == '0') {
+        $tpl->assign('SYSUID_FEATURE', '');
+    }
 
     $stmt = exec_query(
         '
@@ -290,6 +311,7 @@ $tpl->define_dynamic([
     'layout'                       => 'shared/layouts/ui.tpl',
     'page'                         => 'reseller/user_add1.tpl',
     'page_message'                 => 'layout',
+    'sysuid_feature'               => 'page',
     'hosting_plan_entries_block'   => 'page',
     'hosting_plan_entry_block'     => 'hosting_plan_entries_block',
     'customize_hosting_plan_block' => 'hosting_plan_entries_block'
@@ -298,6 +320,8 @@ $tpl->assign([
     'TR_PAGE_TITLE'             => tohtml(tr('Reseller / Customers / Add Customer')),
     'TR_CORE_DATA'              => tohtml(tr('Domain data')),
     'TR_DOMAIN_NAME'            => tohtml(tr('Domain name')),
+    'TR_USER_SYSUID'            => tohtml(tr('UID for user')),
+    'TR_USER_SYSUID_TOOLTIP'    => tohtml(tr('admin_id,domain_id & UID (+2000), empty=auto')),
     'TR_DOMAIN_EXPIRE'          => tohtml(tr('Domain expiration date')),
     'TR_EXPIRE_CHECKBOX'        => tohtml(tr('Never')),
     'TR_CHOOSE_HOSTING_PLAN'    => tohtml(tr('Choose hosting plan')),

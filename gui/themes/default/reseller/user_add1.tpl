@@ -55,6 +55,12 @@
             </td>
             <td><input type="text" name="dmn_name" id="dmn_name" value="{DOMAIN_NAME_VALUE}"></td>
         </tr>
+        <!-- BDP: sysuid_feature -->
+        <tr>
+            <td>{TR_USER_SYSUID} <span class="icon i_help" title="{TR_USER_SYSUID_TOOLTIP}"></span></td>
+            <td><input type="text" name="usr_sysuid" id="usr_sysuid" value="{USER_SYSUID_VALUE}"></td>
+        </tr>
+        <!-- EDP: sysuid_feature -->
         <tr>
             <td>{TR_URL_FORWARDING} <span class="icon i_help" title="{TR_URL_FORWARDING_TOOLTIP}"></span></td>
             <td>

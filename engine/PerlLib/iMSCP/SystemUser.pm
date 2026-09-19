@@ -74,6 +74,8 @@ sub addSystemUser
 
     clearImmutable( $home ) if $isImmutableHome;
 
+    # userProbs: 0:$name, 1:$passwd, 2:$uid, 3:$gid, 4:$quota, 5:$comment, 6:$gcos
+    # 7:$dir, 8:$shell, 9:$expire, 10:$chg, 11:$class (bsd)
     my @userProps = getpwnam( $oldUsername );
     my @commands;
 
@@ -99,12 +101,13 @@ sub addSystemUser
                     ),
                     ( $self->{'system'} ? '-r' : () ),
                     '-s', ( $self->{'shell'} // '/bin/false' ),
+                    ( defined $self->{'wish_id'} ? ( '-u', $self->{'wish_id'} ) : () ),
                     $username
                 ],
                 [ 0, 12 ]
             ];
     } else {
-        if ( $userProps[2] == 0 ) {
+        if ( $userProps[2] == 0 ) { # uid 0 = root
             error( sprintf(
                 '%s user modification is prohibited',
                 $::imscpConfig{'ROOT_USER'}
@@ -171,6 +174,20 @@ sub addSystemUser
         error( $stderr || 'Unknown error' ) if $rs;
         return $rs if $rs && $rs;
     }
+
+    # new user: if we want to set SystemGID
+    if ( !@userProps && defined $self->{'wish_id'} ) {
+        my $wid = $self->{'wish_id'};
+
+        if ( !getgrgid($wid) ) {
+            execute(['/usr/sbin/groupmod', '-g', $wid, $username]);
+        }
+# else {
+#            error("Wunsch-GID $wid ist bereits vergeben. Gruppe konnte nicht angepasst werden.");
+#        }
+    }
+
+
 
     setImmutable( $home ) if $isImmutableHome;
     0;

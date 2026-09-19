@@ -120,13 +120,23 @@ sub add
     my ( $oldUser, $uid, $gid ) = ( $self->{'admin_sys_uid'} && $self->{'admin_sys_uid'} ne '0' )
         ? ( getpwuid( $self->{'admin_sys_uid'} ) )[0, 2, 3] : ();
 
+    my $wish_id = undef;
+    if ( $::imscpConfig{'SET_USER_UIDGID'} && !defined $oldUser && $user =~ /(\d+)/) {
+        my $extracted_id = $1;
+        # Sicherheitscheck: Ist die ID im System wirklich noch frei?
+        if (!getpwuid($extracted_id) && !getgrgid($extracted_id)) {
+            $wish_id = $extracted_id;
+        } # ev an "else" for logging...
+    }
+
     $rs = iMSCP::SystemUser->new(
         username     => $oldUser,
         password     => $pwd,
         comment      => 'i-MSCP Web User',
         home         => $home,
         skeletonPath => $skelPath,
-        shell        => $shell
+        shell        => $shell,
+        wish_id      => $wish_id
     )->addSystemUser( $user, $group );
     return $rs if $rs;
 
