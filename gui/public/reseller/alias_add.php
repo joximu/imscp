@@ -281,7 +281,7 @@ function addDomainAlias()
     // Check for domain alias existence
     if (imscp_domain_exists($domainAliasName, $_SESSION['user_id'])) {
         set_page_message(
-            tohtml(tr('Domain %s is unavailable.'), $domainAliasName),
+            tohtml(tr('Domain %s is unavailable.', $domainAliasName)),
             'error'
         );
         return false;

@@ -227,7 +227,7 @@ function addSubdomain()
     $subLabel = mb_strtolower(clean_input($_POST['subdomain_name']));
 
     if ($subLabel == 'www' || strpos($subLabel, 'www.') === 0) {
-        set_page_message(tohtml(tr('%s is not allowed as subdomain label.'), 'www'), 'error');
+        set_page_message(tohtml(tr('%s is not allowed as subdomain label.', 'www')), 'error');
         return false;
     }
 

@@ -62,7 +62,7 @@ function reseller_checkData()
 
     if (imscp_domain_exists($asciiDmnName, $_SESSION['user_id'])) {
         set_page_message(
-            tohtml(tr('Domain %s is unavailable.'), $dmnName),
+            tohtml(tr('Domain %s is unavailable.', $dmnName)),
             'error'
         );
         return;
